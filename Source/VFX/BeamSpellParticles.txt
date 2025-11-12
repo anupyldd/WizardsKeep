@@ -1,0 +1,16 @@
+
+//Memc<BeamSpellParticles> beamSpellPartCont;
+
+class BeamSpellParticles : public ElemParticles
+{
+   void Update(Capsule& inShape) override
+   {
+      main.shape = inShape;
+      secondary.shape = inShape;
+      
+      main.update();
+      secondary.update();
+   }
+}
+
+

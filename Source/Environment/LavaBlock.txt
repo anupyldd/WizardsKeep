@@ -1,0 +1,14 @@
+struct LavaBlock : public Game.Static
+{
+   void create(Object& obj)
+   {
+      super.create(obj);
+   }
+   
+   bool update()
+   {
+      mesh->texMove(Vec2(Cos(Time.time())*0.00001, Sin(Time.time())*0.00001));
+
+      return true;
+   }
+}

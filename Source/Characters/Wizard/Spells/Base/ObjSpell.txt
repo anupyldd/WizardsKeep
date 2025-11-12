@@ -1,0 +1,11 @@
+class ObjSpell : public Game.Kinematic
+{
+public:
+   
+    ObjSpell();
+   ~ObjSpell();
+   
+   void create(Object& obj);
+   bool update();
+}
+

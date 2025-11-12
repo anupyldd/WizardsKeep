@@ -1,0 +1,78 @@
+class RangedMinion : public Enemy
+{
+    RangedMinion();
+   ~RangedMinion();
+   
+   void create(Object& obj);
+   bool update();
+   
+   void Attack();
+}
+
+RangedMinion::RangedMinion()
+{
+   
+}
+
+RangedMinion::~RangedMinion()
+{
+   
+}
+
+void RangedMinion::create(Object& obj)
+{
+   super.create(obj);
+   
+   //CreateMoveCtrl();
+   //moveCtrl.actor.group(FOLLOWER_AG);
+   
+   SpellElems resist;
+   SpellElems proj(5, 0, 0, 4);
+   Set(100, 15, 100, 0.3, 1.1, resist, proj, 10, 0.5);
+}
+
+bool RangedMinion::update()
+{
+   UpdateState();
+   UpdateTargetValid();
+   Roll();
+   RemoveDeadSpells();
+   
+   switch(state)
+   {
+      case IdleStateEnemy:
+      break;
+      
+      case FollowingStateEnemy:
+         FollowTarget();
+      break;
+      
+      case AttackingStateEnemy:
+         Attack();
+      break;
+   }
+   
+   return super.update();
+}
+
+void RangedMinion::Attack()
+{
+   if(!targetPtr) 
+   {
+      targetLocked = false;
+      return;
+   }
+   
+   actionBreak();
+   
+   if(attackCooldown > 0)
+   {
+      attackCooldown -= Time.d();
+      return;
+   }
+   if(attackWindup > 0)
+   {
+      attackWindup -= Time.d();
+      return;
+   }
+}

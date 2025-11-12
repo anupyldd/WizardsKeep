@@ -1,0 +1,12 @@
+
+class BasicSpellParticles : public ElemParticles
+{
+   void Update(Ball& inShape) override
+   {
+      main.shape = inShape;
+      secondary.shape = inShape;
+      
+      main.update();
+      secondary.update();
+   }
+}

@@ -1,0 +1,173 @@
+Memc<Follower*> followerCont;
+
+
+/******************************************************************************/
+
+
+class Follower : public BaseCharacter
+{
+public:
+   
+    Follower();
+   ~Follower();
+   
+   void Set(int inHealth, float inAttackRange, float inAggroRange, float inAttackWindup, float inAttackCooldown, 
+            SpellElems& inResistElems, SpellElems& inProjElems);
+   
+   void UpdateState();
+   void FollowPlayer();
+   void FollowEnemy();
+   void UpdateSpeed();
+   
+public:
+   
+   bool     targetLocked;
+   
+   float    attackRange;
+   float    aggroRange;
+   float    attackWindup;     float attackWindupRef;
+   float    attackCooldown;   float attackCooldownRef;
+   float    followerSpeed;
+   float    offsetFromPlayer; // so that followers do not try to go to the exact same point
+   
+   Vec posInFront;
+   Vec forwardDir;
+   
+   FOLLOWER_STATE          state;
+   //EnemyManager::Target*   targetPtr;
+   Enemy*                  targetPtr;
+   Memc<AttackProj>        projCont;
+   
+   //SpellElems              resistElems;  // moved to BaseCharacter
+   SpellElems              projElems;   
+}
+
+Follower::Follower()
+{
+   followerCont.add(this);
+}
+
+Follower::~Follower()
+{
+   
+}
+
+void Follower::Set(int inHealth, float inAttackRange, float inAggroRange, float inAttackWindup, float inAttackCooldown, 
+                   SpellElems& inResistElems, SpellElems& inProjElems)
+{
+   health            = inHealth;
+   
+   attackRange       = inAttackRange;
+   aggroRange        = inAggroRange;
+   
+   attackWindup      = inAttackWindup;
+   attackWindupRef   = inAttackWindup;
+   attackCooldown    = inAttackCooldown;
+   attackCooldownRef = inAttackCooldown;
+   
+   resistElems       = inResistElems;
+   projElems         = inProjElems;
+   
+   ctrl.actor.group(FOLLOWER_AG);
+}
+
+void Follower::UpdateState()
+{
+   if(!EnemyManager::inCombat)
+   {
+      state = IdleStateFollower;
+      targetPtr = null;
+      return;
+   }
+   
+   if(targetLocked)
+   {
+      if(!targetPtr)
+      {
+         targetLocked = false;
+         state = IdleStateFollower;
+         return;
+      }
+      
+      if(Dist(targetPtr.pos(), pos()) < attackRange)
+      {
+         state = AttackingStateFollower;
+      }
+      else
+      {
+         state = FollowingStateFollower;
+      }
+   }
+   else
+   {
+      
+      REPA(enemiesCont)
+      {
+         if(enemiesCont[i])
+         {
+            targetPtr = enemiesCont[i];
+            targetLocked = true;
+            state = FollowingStateFollower;
+            
+            LogConsole(true);
+            Log(S+"Follower locked to target"+'\n');
+            return;
+         }
+      }
+   }
+}
+
+void Follower::FollowPlayer()
+{
+   UpdateSpeed();
+   //UpdateFacing(playerCont[0].pos());
+   
+   targetPtr = null;
+   
+   if(Dist(pos(), playerCont[0].pos()) > 5)
+   {
+      actionMoveTo(playerCont[0].pos());
+   }
+   else
+   {
+      actionBreak();
+   }
+   
+   
+   
+   /*
+   if(Dist(pos(), playerCont[0].pos()) < 7)
+   {
+      actionBreak();
+      return;
+   }
+   
+   actionMoveTo(playerCont[0].pos());
+   */
+}
+
+void Follower::FollowEnemy()
+{
+   if(!targetPtr) return;
+   
+   if(!targetPtr) 
+   {
+      targetLocked = false;
+      return;
+   }
+   
+   actionMoveTo(targetPtr.pos());
+}
+
+void Follower::UpdateSpeed()
+{
+   if(!playerCont.elms()) return;
+   
+   if(EnemyManager::inCombat)
+   {
+      speed = playerRunSpeed * Time.d();
+      return;
+   }
+   
+   speed = playerCont[0].speed; 
+}

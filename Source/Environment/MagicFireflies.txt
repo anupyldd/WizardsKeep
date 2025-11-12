@@ -1,0 +1,13 @@
+class MagicFireflies : public Game.ObjParticles
+{
+   void create(Object& obj)
+   {
+      super.create(obj);
+   }
+   
+   bool update()
+   {
+      particles.color = Lerp(RED, GREEN, BLUE, 0.2);
+      return true;
+   }
+}

@@ -1,0 +1,14 @@
+
+class InvisibleWall : public Game.Static
+{
+   void create(Object& obj)
+   {
+      super.create(obj);
+      actor.group(SHIELD_AG);
+   }
+   
+   bool update()
+   {
+      return true;
+   }
+}

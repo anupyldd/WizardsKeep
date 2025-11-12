@@ -1,0 +1,10 @@
+
+class SparksParticles : ElemParticles
+{
+   void Update(Vec& inShape)
+   {
+      main.shape = inShape;
+      
+      main.update();
+   }
+}

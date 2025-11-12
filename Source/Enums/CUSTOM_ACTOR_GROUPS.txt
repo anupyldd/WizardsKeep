@@ -1,0 +1,22 @@
+/*enum CUSTOM_ACTOR_GROUPS : Byte
+{
+   CamIgnoreGroup = 2
+   
+}*/
+
+   
+enum CUSTOM_AG : Byte
+{
+   PLAYER_AG   = 1,
+   ENV_AG      = 2,
+   ENEMY_AG    = 3,
+   OBJECT_AG   = 4,
+   HELPER_AG   = 5,
+   PROJ_AG     = 6,
+   SHIELD_AG   = 7,
+   FOLLOWER_AG = 8,
+   
+   BEAM_TRIGGER_AG            = 9, 
+   SHIELD_BEAM_TRIGGER_AG     = 10,
+   ENEMY_SPAWNER_TRIGGER_AG   = 11
+}

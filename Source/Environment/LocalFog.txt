@@ -1,0 +1,50 @@
+
+struct LocalFog : public Game.Static
+{
+   OBox ob;
+   
+   void create(Object& obj)
+   {
+      super.create(obj);
+      
+      Matrix m(matrixScaled());
+      m.normalize();
+      ob = OBox(actor.box()); 
+      
+      if(Param *par = obj.findParam("Color"))      color       = par.asColor();
+      if(Param *par = obj.findParam("Density"))    density     = par.asFlt  ();
+      if(Param *par = obj.findParam("Height Fog")) heightFog   = par.asBool();
+   }
+   
+   UInt drawPrepare()
+   {
+     // mesh->draw(matrix());
+      return IndexToFlag(RM_BLEND);
+   }
+   
+   void drawBlend()
+   {
+      if(heightFog)  HeightFogDraw(ob, density, color);
+      else           FogDraw      (ob, density, color);
+   }
+   
+   void Draw()
+   {
+      //if(!Frustum(ob)) return;
+      
+      switch(Renderer())
+      {
+         case RM_BLEND:
+            drawBlend();
+         break;    
+         
+         case RM_PREPARE:
+            drawPrepare();
+         break;        
+      }
+   }
+   
+   Color    color;
+   float    density;
+   bool     heightFog;
+}

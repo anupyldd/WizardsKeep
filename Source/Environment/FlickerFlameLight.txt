@@ -1,0 +1,57 @@
+class FlickerFlameLight : public Game.ObjLightPoint
+{
+public:
+   
+   float rangeRef;
+   Vec   posRef;
+   float timer = 0.2,
+         timerRef = 0.1;
+   Ball  b;    
+   
+   virtual void create(Object &obj)
+   {
+      super.create(obj);
+      rangeRef = range;
+      posRef = pos();
+      b.set(range, pos());
+   }
+   
+   virtual Bool update()
+   {
+      /*if(playerCont.elms() && Dist(pos(), playerCont[0].pos()) > 60)
+      {
+         cast_shadows = false;
+         return true;
+      }
+      else
+      {
+         cast_shadows = true;
+      } */
+      
+      if(!Frustum(b))
+      {
+         cast_shadows = false;
+         return true;
+      }
+      else
+      {
+         cast_shadows = true;
+      }
+      
+      /*
+      if(timer > 0)
+      {
+         timer -= Time.d();
+         return true;
+      }
+      
+      timer = timerRef;
+      
+      float change = Sin(Time.time()) + Sin(Time.time()*2) + Sin(Time.time()*4);
+      range = rangeRef;
+      range += change; */
+      
+      return true;
+   }
+
+}

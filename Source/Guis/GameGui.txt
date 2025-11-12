@@ -1,0 +1,132 @@
+
+
+class GameGui
+{
+public:
+   
+   void Init()
+   {
+      
+      if(gameGuis.load(UID(1784493864, 1150064268, 1606375855, 2592466338)))
+      {
+         healthBar      = &gameGuis.getProgress("HealthBar");
+         Gui += gameGuis;
+         gameGuis.hide();
+      }
+   }
+   
+   void SetKeyText()
+   {
+      waterKey .text = Keys::FindKey((Keys::CK_WATER  .kb == KB_NONE) ? Ms.buttonName(Keys::CK_WATER  .ms) : Kb.keyName(Keys::CK_WATER .kb)).tag;
+      fireKey  .text = Keys::FindKey((Keys::CK_FIRE   .kb == KB_NONE) ? Ms.buttonName(Keys::CK_FIRE   .ms) : Kb.keyName(Keys::CK_FIRE  .kb)).tag;
+      groundKey.text = Keys::FindKey((Keys::CK_GROUND .kb == KB_NONE) ? Ms.buttonName(Keys::CK_GROUND .ms) : Kb.keyName(Keys::CK_GROUND.kb)).tag;
+      energyKey.text = Keys::FindKey((Keys::CK_ENERGY .kb == KB_NONE) ? Ms.buttonName(Keys::CK_ENERGY .ms) : Kb.keyName(Keys::CK_ENERGY.kb)).tag;
+      beamKey  .text = Keys::FindKey((Keys::CK_BEAM   .kb == KB_NONE) ? Ms.buttonName(Keys::CK_BEAM   .ms) : Kb.keyName(Keys::CK_BEAM  .kb)).tag;
+      shieldKey.text = Keys::FindKey((Keys::CK_SHIELD .kb == KB_NONE) ? Ms.buttonName(Keys::CK_SHIELD .ms) : Kb.keyName(Keys::CK_SHIELD.kb)).tag;
+      spreadKey.text = Keys::FindKey((Keys::CK_SPREAD .kb == KB_NONE) ? Ms.buttonName(Keys::CK_SPREAD .ms) : Kb.keyName(Keys::CK_SPREAD.kb)).tag;
+   }
+   
+   void Open()
+   {
+      gameGuis.show();
+      open = true;
+   }
+   
+   void Close()
+   {
+      gameGuis.hide();
+      open = false;
+   }
+   
+   void ToggleHints()
+   {
+      if(waterKey.hidden()) 
+      {
+         waterKey .show();
+         fireKey  .show();
+         groundKey.show();
+         energyKey.show();
+         beamKey  .show();
+         shieldKey.show();
+         spreadKey.show();
+      }
+      else
+      {
+         waterKey .hide();
+         fireKey  .hide();
+         groundKey.hide();
+         energyKey.hide();
+         beamKey  .hide();
+         shieldKey.hide();
+         spreadKey.hide();
+      }
+   }
+   
+   void Update()
+   {
+      if(!open) return;
+      if(!player)
+      {
+         player = &playerCont[0];
+      }
+      
+      if(updTimer <= 0)
+      {
+         updTimer = updTimerRef;
+         
+         UpdateHealthBar();
+      }
+      else
+      {
+         updTimer -= Time.d(); 
+      }
+   }
+   
+   void UpdateHealthBar()
+   {
+      healthBar.set(player.health, player.healthRef);
+   }
+   
+   
+   
+   
+private:
+
+   bool           open        = false;
+   
+   float          updTimer    = 0.05, 
+                  updTimerRef = 0.05;
+               
+   const Player*  player    = null;
+
+private:
+   
+   GuiObjs     gameGuis;
+   
+   GuiImage   *waterIcon   = null,
+              *fireIcon    = null,
+              *groundIcon  = null,
+              *energyIcon  = null,
+              *beamIcon    = null,
+              *shieldIcon  = null,
+              *spreadIcon  = null;
+               
+   Progress   *healthBar   = null,
+              *waterBar    = null,
+              *fireBar     = null,
+              *groundBar   = null,
+              *energyBar   = null,
+              *beamBar     = null,
+              *shieldBar   = null,
+              *spreadBar   = null;
+              
+   Text       *waterKey    = null,
+              *fireKey     = null,
+              *groundKey   = null,
+              *energyKey   = null,
+              *beamKey     = null,
+              *shieldKey   = null,
+              *spreadKey   = null;
+}
+
+GameGui gameGui;

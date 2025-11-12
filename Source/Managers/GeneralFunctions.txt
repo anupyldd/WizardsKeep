@@ -1,0 +1,13 @@
+namespace Gen
+{
+   int StrToInt(const Str& inStr)
+   {
+      int i = 0, num = 0;
+      while(i != inStr.length())
+      {
+         num = (inStr[i] - '0') + (num * 10);
+         i++;
+      }
+      return num;
+   }
+}

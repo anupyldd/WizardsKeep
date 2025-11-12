@@ -1,0 +1,149 @@
+
+// base element of text
+
+struct Name
+{
+   void Create(const Str& inTag, const Str& inName)
+   {
+      tag  = inTag; 
+      name = inName;
+   }
+   Str tag  = "Default Name Tag";
+   Str name = "Default Name";
+}
+
+/******************************************************************************/
+
+struct Term
+{
+   void Create(const Str& inTag, const Str& inTerm)
+   {
+      tag  = inTag;
+      term = inTerm;
+   }
+   Str tag  = "Default Term Tag";
+   Str term = "Default Term";
+}
+
+/******************************************************************************/
+
+struct DialogOpt // dialogue option
+{
+   void Create(const Str& inTag, const Str& inOption)
+   {
+      tag    = inTag;
+      option = inOption;
+      
+      optTag = S + "CONV" + Loc::SeparateTag(inTag)[2] + "_" + Loc::SeparateTag(inTag)[1];
+   }
+   void LinkNode()
+   {
+      node = Loc::FindNodeByOpt(optTag);
+   }
+   Str tag, optTag; // optTag is for searching nodes
+   Str option;
+   bool taken = false;
+   LineNode* node = null; // node to which the option leads
+}
+
+/******************************************************************************/
+
+struct Line
+{
+   void Create(const Str& inName, const Str& inLine)
+   {
+      name = inName;
+      line.text(inLine);
+   }
+   void ExtractTerms()
+   {
+      Memc<int> opBr, clBr;
+      Str s = line.str();
+      for(int i = 0; i < s.length(); i++)
+      {
+        if(s[i]=='[') opBr.add(i);
+        if(s[i]==']') clBr.add(i);
+      }      
+      if(opBr.elms() != clBr.elms())
+      {
+         LogConsole(true);
+         Log(S+"Failed to properly extract terms\n");
+         return;
+      }           
+      
+      
+      int size = opBr.elms();
+      for(int i = size-1; i >= 0; i--)
+      {
+         Str term = s;
+         term.trim(opBr[i]+1, (clBr[i]-1-opBr[i]));
+         termsToinsert.add(term);
+         s.remove(opBr[i], (clBr[i]-opBr[i]+1));
+      }
+      line.clear();
+      line.text(s);
+      
+      size = opBr.elms();
+      for(int i = 0; i < size; i++)
+      {
+         if(i != 0)
+         {
+            opBr[i] -= (clBr[i-1]-opBr[i-1]+1);
+         }
+      }
+      opBr.reverseOrder(); clBr.reverseOrder();
+      termIndeces = opBr;
+      termEndIndeces = termIndeces;
+      termCount = termsToinsert.elms();
+      
+      // eeeeexperiments...
+      Str tempS = line.str();
+      int off = 0;
+      REPA(termIndeces)
+      {
+         Str term = Loc::FindTerm(termsToinsert[i]).term;
+         tempS.insert(termIndeces[i]+off, term);
+         termIndeces[i] += off;
+         off += term.length();
+         termEndIndeces[i] +=off;
+      }
+      line.clear();
+      line.text(tempS);
+   }
+   
+   Str   name = "Default Name That You Shouldn't Be Seeing"; // name of char speaking
+   StrEx line;
+   int termCount = 0;
+   Memc<Str> termsToinsert;
+   Memc<int> termIndeces; // where to insert terms
+   Memc<int> termEndIndeces; // where terms end
+}
+
+struct LineNode   // dialogue branch
+{
+   void Create(const Str& inTag)
+   {
+      tag = inTag;
+      optTag = S + Loc::SeparateTag(inTag)[0] + "_" + Loc::SeparateTag(inTag)[2];
+   }
+   void AddLine(const Str& inName, const Str& inLine)
+   {
+      lines.New().Create(inName, inLine);
+   }
+   Str tag = "Default LineNode Tag";
+   Str optTag = "Default LineNode OptTag"; // used when searching for tag from option
+   Mems<Line>      lines;
+   Mems<DialogOpt> options;
+}
+
+struct InterfaceTextNode
+{
+   void Create(const Str& inTag, const Str& inText)
+   {
+      tag  = inTag;
+      text = inText;
+   }
+   
+   Str tag  = "Default Interface Tag";
+   Str text = "Default Interface Text";
+}
